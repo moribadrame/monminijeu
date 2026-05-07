@@ -1,0 +1,358 @@
+
+  :root {
+    --fond:        #050a14;   /* Couleur de fond principal (bleu très sombre) */
+    --panneau:     #0a1628;   /* Couleur des panneaux/boîtes */
+    --bordure:     #1a3050;   /* Couleur des bordures */
+    --cyan:        #00f5ff;   /* Couleur principale (cyan néon) */
+    --vert:        #00ff88;   /* Couleur de succès (vert néon) */
+    --rouge:       #ff3366;   /* Couleur d'erreur (rouge néon) */
+    --jaune:       #ffcc00;   /* Couleur record (jaune/or) */
+    --lueur-cyan:  0 0 20px #00f5ff55, 0 0 40px #00f5ff22; /* Effet halo cyan */
+    --lueur-vert:  0 0 20px #00ff8855, 0 0 40px #00ff8822; /* Effet halo vert */
+  }
+
+  /* Reset global : supprime marges/paddings par défaut */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Corps de la page : fond sombre, centrage vertical et horizontal */
+  body {
+    background: var(--fond);
+    font-family: 'Share Tech Mono', monospace;
+    color: #c0d4f0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* ============================================================
+     GRILLE DE FOND ANIMÉE (pseudo-élément ::before sur body)
+     ============================================================ */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: deplacerGrille 8s linear infinite; /* Fait défiler la grille en boucle */
+    pointer-events: none;                          /* N'intercepte pas les clics souris */
+  }
+
+  @keyframes deplacerGrille {
+    0%   { background-position: 0 0; }
+    100% { background-position: 40px 40px; }
+  }
+
+  /* ============================================================
+     CONTENEUR PRINCIPAL — colonne centrée de 420px de large
+     ============================================================ */
+  .conteneur {
+    position: relative;
+    z-index: 1;
+    width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ============================================================
+     TITRE PRINCIPAL
+     ============================================================ */
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: 6px;
+    color: var(--cyan);
+    text-shadow: var(--lueur-cyan);
+  }
+
+  h1 span { color: var(--jaune); } /* La partie "FLASH" est en jaune */
+
+  /* ============================================================
+     BARRE DE STATISTIQUES (Temps | Score | Record)
+     ============================================================ */
+  .statistiques {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .boite-stat {
+    flex: 1;
+    background: var(--panneau);
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    padding: 12px 16px;
+    text-align: center;
+  }
+
+  .libelle-stat {
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    color: #5080a0;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+  }
+
+  .valeur-stat {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+
+  /* Couleurs spécifiques à chaque stat */
+  #affichage-temps  { color: var(--cyan);  text-shadow: var(--lueur-cyan); }
+  #affichage-score  { color: var(--vert);  text-shadow: var(--lueur-vert); }
+  #affichage-record { color: var(--jaune);                                  }
+
+  /* ============================================================
+     ZONE D'AFFICHAGE DU NOMBRE ALÉATOIRE
+     ============================================================ */
+  .boite-nombre {
+    background: var(--panneau);
+    border: 1px solid var(--bordure);
+    border-radius: 12px;
+    height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Halo lumineux centré derrière le nombre */
+  .boite-nombre::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(0,245,255,0.06) 0%, transparent 70%);
+  }
+
+  #nombre-courant {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 6rem;
+    font-weight: 900;
+    color: var(--cyan);
+    text-shadow: var(--lueur-cyan);
+    transition: transform 0.1s;
+    user-select: none; /* Empêche la sélection du texte au clic */
+  }
+
+  /* Animation d'apparition du nouveau nombre (effet "pop") */
+  #nombre-courant.apparition { animation: animApparition 0.15s ease-out; }
+
+  @keyframes animApparition {
+    0%   { transform: scale(0.5); opacity: 0.3; }
+    60%  { transform: scale(1.15); }
+    100% { transform: scale(1);    opacity: 1;  }
+  }
+
+  /* Animation quand le joueur a la bonne réponse (flash vert) */
+  #nombre-courant.bonne-reponse { animation: animBonneReponse 0.3s ease-out; }
+
+  @keyframes animBonneReponse {
+    0%   { color: var(--vert); text-shadow: 0 0 40px var(--vert); }
+    100% { color: var(--cyan); text-shadow: var(--lueur-cyan);    }
+  }
+
+  /* Animation quand le joueur a la mauvaise réponse (secousse rouge) */
+  #nombre-courant.mauvaise-reponse { animation: animMauvaiseReponse 0.3s ease-out; }
+
+  @keyframes animMauvaiseReponse {
+    0%, 50% { color: var(--rouge); transform: translateX(-8px); }
+    25%, 75% { transform: translateX(8px); }
+    100%     { color: var(--cyan);  transform: translateX(0);   }
+  }
+
+  /* ============================================================
+     GRILLE DES BOUTONS DE NOMBRES (1 à 10, 5 colonnes x 2 lignes)
+     ============================================================ */
+  .grille-nombres {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+
+  .bouton-chiffre {
+    aspect-ratio: 1;
+    background: var(--panneau);
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #6090b0;
+    cursor: pointer;
+    transition: all 0.12s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bouton-chiffre::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(0,245,255,0.3) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  /* Survol (sauf si désactivé) */
+  .bouton-chiffre:hover:not(:disabled) {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    text-shadow: var(--lueur-cyan);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,245,255,0.2);
+  }
+
+  .bouton-chiffre:active:not(:disabled) { transform: scale(0.93); }
+  .bouton-chiffre:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* Flash vert : bonne réponse */
+  .bouton-chiffre.correct {
+    animation: animBoutonCorrect 0.3s ease-out;
+    border-color: var(--vert);
+  }
+
+  @keyframes animBoutonCorrect {
+    0%   { background: rgba(0,255,136,0.3); box-shadow: 0 0 30px var(--vert); }
+    100% { background: var(--panneau); }
+  }
+
+  /* Flash rouge : mauvaise réponse */
+  .bouton-chiffre.incorrect {
+    animation: animBoutonIncorrect 0.3s ease-out;
+    border-color: var(--rouge);
+  }
+
+  @keyframes animBoutonIncorrect {
+    0%   { background: rgba(255,51,102,0.3); box-shadow: 0 0 30px var(--rouge); }
+    100% { background: var(--panneau); }
+  }
+
+  /* ============================================================
+     BOUTON DEMARRER / REJOUER (dans l'overlay)
+     ============================================================ */
+  .bouton-action {
+    width: 100%;
+    padding: 16px;
+    background: transparent;
+    border: 2px solid var(--cyan);
+    border-radius: 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--lueur-cyan);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Remplissage animé de gauche à droite au survol */
+  .bouton-action::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--cyan);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s;
+    z-index: -1;
+  }
+
+  .bouton-action:hover          { color: var(--fond); }
+  .bouton-action:hover::before  { transform: scaleX(1); }
+
+  /* ============================================================
+     MESSAGE DE RETOUR VISUEL FLOTTANT (+1 ou X)
+     ============================================================ */
+  #messageRetour {
+    position: fixed;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s;
+    z-index: 100;
+  }
+
+  #messageRetour.afficher-succes {
+    opacity: 1;
+    color: var(--vert);
+    text-shadow: var(--lueur-vert);
+    animation: monterDisparaitre 0.5s ease-out forwards;
+  }
+
+  #messageRetour.afficher-echec {
+    opacity: 1;
+    color: var(--rouge);
+    animation: monterDisparaitre 0.5s ease-out forwards;
+  }
+
+  @keyframes monterDisparaitre {
+    0%   { opacity: 1; transform: translateX(-50%) translateY(0);     }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-30px); }
+  }
+
+  /* ============================================================
+     ECRAN OVERLAY (Accueil + Fin de partie)
+     ============================================================ */
+  #ecranAccueil {
+    position: fixed;
+    inset: 0;
+    background: rgba(5,10,20,0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    backdrop-filter: blur(4px);
+  }
+
+  .contenu-overlay {
+    background: var(--panneau);
+    border: 1px solid var(--bordure);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    width: 360px;
+    box-shadow: 0 0 60px rgba(0,245,255,0.1);
+  }
+
+  .contenu-overlay h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    margin-bottom: 24px;
+  }
+
+  .score-final {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 4rem;
+    font-weight: 900;
+    color: var(--vert);
+    text-shadow: var(--lueur-vert);
+    margin-bottom: 8px;
+  }
+
+  .message-performance {
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    color: #5080a0;
+    margin-bottom: 28px;
+  }

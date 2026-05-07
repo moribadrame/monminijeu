@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEU DE NOMBRE</title>
+
+<!-- Import des polices Google Fonts : Orbitron (titres) et Share Tech Mono (texte) -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Message flottant de retour visuel (bonne/mauvaise réponse) -->
+<div id="messageRetour">+1</div>
+
+<!-- Ecran d'overlay : affiché au démarrage et à la fin de partie -->
+<div id="ecranAccueil">
+  <div class="contenu-overlay">
+    <h2 id="titreOverlay">MON MINI JEU</h2>
+    <!-- Score final (caché au démarrage, visible à la fin) -->
+    <div class="score-final" id="scoreFinal" style="display:none">0</div>
+    <div class="message-performance" id="messagePerformance">REFLEXES · PRECISION · VITESSE</div>
+    <!-- Bouton démarrer/rejouer -->
+    <button class="bouton-action" id="boutonDemarrer" onclick="demarrerPartie()">DEMARRER</button>
+  </div>
+</div>
+
+<!-- Interface principale du jeu -->
+<div class="conteneur">
+  <h1>TAPES<span>-VITE</span></h1>
+
+  <!-- Statistiques : temps restant, score, record -->
+  <div class="statistiques">
+    <div class="boite-stat">
+      <div class="libelle-stat">Temps</div>
+      <div class="valeur-stat" id="affichage-temps">60</div>
+    </div>
+    <div class="boite-stat">
+      <div class="libelle-stat">Score</div>
+      <div class="valeur-stat" id="affichage-score">0</div>
+    </div>
+    <div class="boite-stat">
+      <div class="libelle-stat">Record</div>
+      <div class="valeur-stat" id="affichage-record">0</div>
+    </div>
+  </div>
+
+  <!-- Zone d'affichage du nombre aléatoire courant -->
+  <div class="boite-nombre">
+    <div id="nombre-courant">-</div>
+  </div>
+
+  <!-- Grille des boutons 1 à 10 (générée dynamiquement en JS) -->
+  <div class="grille-nombres" id="grilleNombres"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
